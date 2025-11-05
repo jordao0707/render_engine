@@ -1,0 +1,11 @@
+# triangle.obj
+o Triangle
+v -0.8 -0.8 0.0
+v -0.8 0.8 0.0
+v 0.8 0.8 0.0
+v 0.8 -0.8 0.0
+
+
+# Faces (1-based index)
+f 1 2 3
+f 3 4 1
