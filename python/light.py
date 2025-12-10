@@ -1,11 +1,17 @@
 class Light:
-    def __init__(self, name, position, color=[1,1,1]):
+    def __init__(self, name, 
+                    position = [5, 5, 5],  
+                    ambient=[0.03, 0.03, 0.03],
+                    diffuse=[1.0, 1.0, 1.0],
+                    specular=[1.0, 1.0, 1.0]):
         self.name = name
         self.position = position
-        self.color = color
+        self.ambient = ambient
+        self.diffuse = diffuse
+        self.specular = specular
     
     def __repr__(self):
-        return f"nome:{name} position: {position}, color: {color} \n"
+        return f"nome:{self.name} position: {self.position}, ambient:{self.ambient}, diffuse:{self.diffuse}, specular:{self.specular} \n"
     
     def to_array(self):
-        return [self.position, self.color]
+        return [self.position, self.ambient, self.diffuse, self.specular]

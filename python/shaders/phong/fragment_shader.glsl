@@ -1,49 +1,50 @@
 #version 450
-// Uniforms
-layout(location = 4) uniform vec3 lightColor;
-layout(location = 5) uniform vec3 lightPos;
-layout(location = 6) uniform vec3 viewPos;
 
-layout(location = 7) uniform vec3 diffuseColor;
-layout(location = 8) uniform vec3 specularColor;
-layout(location = 9) uniform vec3 ambientColor;
+struct Material {
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+    float shininess;
+};
+
+struct Light {
+    vec3 position;
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+};
+
+uniform Light light; 
+uniform Material material;   
+uniform vec3 view_position;
 
 // Inputs
 in vec3 position;
 in vec3 normal;
+
 // Outputs
 out vec4 FragColor;   
 
 void main()
 {  
-     // Ambient
-    vec3 ambient = lightColor * ambientColor;
+    // vectors 
+    vec3 normal_dir = normalize(normal);
+    vec3 light_dir = normalize(light.position - position);
+    vec3 view_dir = normalize(view_position - position);
+    vec3 reflect_dir = reflect(-light_dir, normal_dir);
+
+    
+    // Ambient
+    vec3 ambient = light.ambient * material.ambient;
 
     // Diffuse
-    vec3 norm = normalize(normal);
-    vec3 lightDir = normalize(lightPos - position);
-    float diff = max(dot(norm, lightDir), 0.0);
-    vec3 diffuse = diff * diffuseColor;
+    float diff = max(dot(normal_dir, light_dir), 0.0);
+    vec3 diffuse = light.diffuse * diff * material.diffuse;
 
-    // Specular (Blinn-Phong)
-    vec3 viewDir = normalize(viewPos - position);
-    vec3 halfway = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(norm, halfway), 0.0),10);
-    vec3 specular = spec * specularColor;
+    // Specular 
+    float spec = pow(max(dot(view_dir, reflect_dir), 0.0), material.shininess);
+    vec3 specular = light.specular * spec * material.specular;
+  
 
-    vec3 result = ambient + diffuse + specular;
-    FragColor = vec4(result, 1.0); 
-    // vec3 i = normalize(lightPos - position);
-    // vec3 v = normalize(viewPos - position);
-    // vec3 n = normalize(normal);
-    // vec3 r = reflect(-i, n);
-    // vec3 ambient = ambientColor * lightColor;
-    // float diff = max(dot(n, i), 0.0);
-    // vec3 diffuse = diff * diffuseColor * lightColor;
-    // float spec = pow(max(dot(r, v), 0.0), 32);
-    // vec3 specular = spec * specularColor * lightColor;
-    // vec3 pointColor = ambient + diffuse + specular;
-    // FragColor = vec4(pointColor, 1.0);
-
-    // // FragColor = vec4(normalize(i + v + diffuseColor + specularColor + ambientColor + lightColor), 1.0);
+    FragColor = vec4(ambient + diffuse + specular, 1.0);
 }

@@ -1,6 +1,7 @@
 import OpenGL.GL.shaders as gls
 from OpenGL.GL import *
 import glm
+import numpy as np
 
 class Shader:
     def __init__(self, vertex_source, fragment_source):
@@ -11,43 +12,44 @@ class Shader:
         self.fsId = gls.compileShader(self.fragment_source, GL_FRAGMENT_SHADER)
         self.shaderId = gls.compileProgram(self.vsId, self.fsId)
 
-    def shader_on(self):
+    def on(self):
         if self.shaderId is not None:
             glUseProgram(self.shaderId)
         else:
             raise RuntimeError("Shader program has not been compiled and linked.")
             
-    def shader_off(self):
+    def off(self):
         glUseProgram(0)
     
-    def setUniform(self, name, a, b=None, c=None, d=None):
+    def setUniformf(self, name, a, b=None, c=None, d=None):
         location = glGetUniformLocation(self.shaderId, name)
         if location == -1:
             raise ValueError(f"Uniform '{name}' not found in shader program.")
         
         if b is None:
-            glUniform1f(location, a)
+            glUniform1f(location, float(a))
         elif c is None:
-            glUniform2f(location, a, b)
+            glUniform2f(location, float(a), float(b))
         elif d is None:
-            glUniform3f(location, a, b, c)
+            glUniform3f(location, float(a), float(b), float(c))
         else:
-            glUniform4f(location, a, b, c, d) 
+            glUniform4f(location, float(a), float(b), float(c), float(d)) 
 
-    def setUniformv(self, name, values):
+    def setUniformfv(self, name, values):
         location = glGetUniformLocation(self.shaderId, name)
         if location == -1:
             raise ValueError(f"Uniform '{name}' not found in shader program.")
         
+        array_value = np.array(values, dtype=np.float32)
         length = len(values)
         if length == 1:
-            glUniform1fv(location, 1, values)
+            glUniform1fv(location, 1, array_value)
         elif length == 2:
-            glUniform2fv(location, 1, values)
+            glUniform2fv(location, 1, array_value)
         elif length == 3:
-            glUniform3fv(location, 1, values)
+            glUniform3fv(location, 1, array_value)
         elif length == 4:
-            glUniform4fv(location, 1, values)
+            glUniform4fv(location, 1, array_value)
         else:
             raise ValueError("setUniformv supports only vectors of length 1 to 4.")
     
